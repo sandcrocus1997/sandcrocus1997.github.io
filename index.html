@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mars — Python &amp; Data Automation Engineer | n8n Workflows &amp; AI-App Bug Rescue</title>
+  <meta name="description" content="Independent Python & data automation engineer. Excel/Sheets/PDF pipelines, n8n workflows, and AI-generated app (Cursor/Lovable/v0) bug rescue. Clickable proof-of-concept demos first." />
+  <style>
+    :root {
+      --bg: #090d1a;
+      --surface: #11182c;
+      --surface-2: #17213b;
+      --border: #263459;
+      --text: #edf2ff;
+      --muted: #98a9d1;
+      --accent: #638cff;
+      --green: #34d399;
+      --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: radial-gradient(circle at 80% 0%, #162247 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+    nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(9, 13, 26, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex; justify-content: space-between; align-items: center;
+      height: 62px; gap: 16px;
+    }
+    .logo { font-weight: 800; font-size: 16px; letter-spacing: 0.3px; display: flex; align-items: center; gap: 8px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .nav-links { display: flex; gap: 20px; font-size: 13.5px; color: var(--muted); align-items: center; }
+    .nav-links a:hover { color: var(--text); }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--accent); color: #fff; font-weight: 600; font-size: 13.5px;
+      padding: 10px 18px; border-radius: 9px; border: 1px solid transparent;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn.outline { background: var(--surface-2); border-color: var(--border); color: var(--text); }
+    .btn.sm { padding: 7px 13px; font-size: 12.5px; }
+    .hero { padding: 72px 0 46px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 12.5px; font-weight: 600; color: var(--green);
+      background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 5px 12px; border-radius: 999px; margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(30px, 4.4vw, 48px);
+      line-height: 1.15; letter-spacing: -0.6px;
+    }
+    .hero p.lead {
+      font-size: 17px; color: var(--muted); max-width: 740px; margin: 0 0 26px;
+    }
+    .usp-banner {
+      background: rgba(99, 140, 255, 0.1);
+      border: 1px solid rgba(99, 140, 255, 0.35);
+      border-radius: 12px; padding: 14px 18px; max-width: 780px;
+      font-size: 14px; color: #d5e2ff; margin-bottom: 28px;
+    }
+    .usp-banner strong { color: #fff; }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    section { padding: 42px 0; }
+    .section-head { margin-bottom: 22px; }
+    .section-head h2 { margin: 0 0 6px; font-size: 24px; letter-spacing: -0.3px; }
+    .section-head p { margin: 0; color: var(--muted); font-size: 14.5px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .card:hover { border-color: #3a508c; }
+    .tag-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tag {
+      font-size: 11.5px; padding: 3px 8px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border); color: #b8c9f5;
+    }
+    .tag.live { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.35); color: var(--green); }
+    .card h3 { margin: 0; font-size: 17px; }
+    .card p { margin: 0; font-size: 13.5px; color: var(--muted); flex: 1; }
+    .price { font-size: 14px; font-weight: 700; color: var(--amber); }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .step-num { font-size: 12px; font-weight: 800; color: var(--accent); letter-spacing: 0.8px; }
+    .contact-box {
+      background: linear-gradient(135deg, rgba(99,140,255,0.16), rgba(52,211,153,0.1));
+      border: 1px solid rgba(99,140,255,0.4);
+      border-radius: 16px; padding: 28px; display: flex;
+      justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;
+    }
+    footer {
+      border-top: 1px solid var(--border); padding: 24px 0 40px;
+      font-size: 12.5px; color: var(--muted);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    @media (max-width: 900px) {
+      .grid-3, .grid-2, .steps { grid-template-columns: 1fr; }
+      .nav-links a.hide-sm { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container nav-inner">
+      <div class="logo"><span class="dot"></span> Mars · Automation &amp; AI Rescue</div>
+      <div class="nav-links">
+        <a href="#demos" class="hide-sm">Live Demos</a>
+        <a href="#services" class="hide-sm">Services &amp; Pricing</a>
+        <a href="#process" class="hide-sm">How I Work</a>
+        <a href="https://github.com/sandcrocus1997" target="_blank" rel="noopener">GitHub</a>
+        <a href="mailto:marssong1997@gmail.com" class="btn sm">Email Me</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="hero">
+      <div class="badge">Available for Fixed-Price Projects &amp; Quick Rescues · UTC+8 (EU/US Friendly)</div>
+      <h1>Python &amp; Data Automation.<br />n8n Workflows &amp; AI-App Bug Rescue.</h1>
+      <p class="lead">
+        Tired of broken spreadsheets, manual copy-pasting, or an AI-generated prototype (Cursor / Lovable / Bolt / v0) that breaks every time you fix one bug? I ship clean, verifiable automations and rescue stuck apps fast.
+      </p>
+      <div class="usp-banner">
+        <strong>Zero-Risk Proof First:</strong> Before you commit to a project, I build a quick clickable proof-of-concept on mock data (or pinpoint the exact bug root cause) so you can verify it works before paying a dollar.
+      </div>
+      <div class="cta-row">
+        <a href="#demos" class="btn">Try 3 Live Interactive Demos ↓</a>
+        <a href="mailto:marssong1997@gmail.com?subject=Project%20Inquiry%20-%20Automation%20%2F%20Bug%20Rescue" class="btn outline">Send Sample / Request Quote</a>
+        <a href="https://github.com/sandcrocus1997/TableDiff-Studio" target="_blank" rel="noopener" class="btn outline">View Open-Source Repo</a>
+      </div>
+    </section>
+
+    <section id="demos">
+      <div class="section-head">
+        <h2>Live Interactive Demos (No Login Required)</h2>
+        <p>Click straight into any demo below — runs 100% locally in your browser using anonymized mock data.</p>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <div class="tag-row">
+            <span class="tag live">Interactive Live Demo</span>
+            <span class="tag">Human-in-the-Loop</span>
+          </div>
+          <h3>HITL AI Creative Workflow Engine</h3>
+          <p>4-stage stateful pipeline (Research &rarr; Strategy &rarr; Production &rarr; Iteration) where human strategists can pause, override briefs/guardrails at any stage, propagate changes downstream, and export JSON blueprints.</p>
+          <a href="demos/hitl-creative-engine.html" class="btn sm">Launch Live Demo &rarr;</a>
+        </article>
+
+        <article class="card">
+          <div class="tag-row">
+            <span class="tag live">Interactive Live Demo</span>
+            <span class="tag">FinOps / E-Commerce</span>
+          </div>
+          <h3>Multi-Sheet Reconciliation Auditor</h3>
+          <p>Matches Orders vs. Payment Ledger by Order ID with exact cent-level math. Flags missing rows, penny discrepancies, and duplicate keys automatically — plus one-click clean CSV exception export.</p>
+          <a href="demos/reconcile-workbench.html" class="btn sm">Launch Live Demo &rarr;</a>
+        </article>
+
+        <article class="card">
+          <div class="tag-row">
+            <span class="tag live">Interactive Live Demo</span>
+            <span class="tag">Agent Data &amp; QA</span>
+          </div>
+          <h3>Agent Fetching &amp; Trajectory QA Inspector</h3>
+          <p>Audits multi-source web fetching pipelines: tracks independent domains, preserves real HTTP 403/404 failure logs, checks deduplication and PII email/phone redaction, and validates JSONL output.</p>
+          <a href="demos/agent-fetching-qa.html" class="btn sm">Launch Live Demo &rarr;</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="services">
+      <div class="section-head">
+        <h2>Core Services &amp; Transparent Fixed-Price Ranges</h2>
+        <p>Clear inputs, verifiable outputs, no hourly padding or surprise billing.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="tag-row"><span class="tag">Python</span><span class="tag">Excel / Sheets</span><span class="tag">PDF</span></div>
+          <h3>Excel, Google Sheets &amp; PDF Automation</h3>
+          <p>Multi-file reconciliation, messy CSV cleanup, invoice/PDF extraction into structured spreadsheets, automated weekly reports, and one-click Windows desktop tools.</p>
+          <div class="price">Typical Fixed Scope: $120 – $400 · 1–3 days</div>
+        </div>
+
+        <div class="card">
+          <div class="tag-row"><span class="tag">Cursor</span><span class="tag">Lovable / v0</span><span class="tag">Next.js / FastAPI</span></div>
+          <h3>AI-Generated App &amp; MVP Bug Rescue</h3>
+          <p>Break out of "fix one bug, break two others" loops. Root-cause debugging, fixing broken auth/DB/API wiring, adding regression tests, and getting your MVP cleanly deployed.</p>
+          <div class="price">Typical Fixed Scope: $150 – $500 · 1–4 days</div>
+        </div>
+
+        <div class="card">
+          <div class="tag-row"><span class="tag">n8n</span><span class="tag">Make</span><span class="tag">APIs &amp; Scraping</span></div>
+          <h3>Workflow Automation &amp; Data Pipelines</h3>
+          <p>Self-hosted n8n / Docker Compose setups, webhook &amp; API glue, compliant public web data collection, scheduled alerts (Slack / Email / Telegram), and human-approval checkpoints.</p>
+          <div class="price">Typical Fixed Scope: $150 – $600 · 2–5 days</div>
+        </div>
+
+        <div class="card">
+          <div class="tag-row"><span class="tag">Chrome Ext</span><span class="tag">Internal Tools</span><span class="tag">Open Source</span></div>
+          <h3>Custom Micro-Tools &amp; Internal Dashboards</h3>
+          <p>Lightweight browser extensions, batch image/document processors, and single-purpose ops dashboards built around your exact daily workflow. See also <a href="https://github.com/sandcrocus1997/TableDiff-Studio" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline;">TableDiff-Studio</a>.</p>
+          <div class="price">Typical Fixed Scope: $200 – $1,200 · 2–7 days</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="process">
+      <div class="section-head">
+        <h2>How We Work (3 Simple Steps)</h2>
+        <p>Built for async clarity and zero wasted time.</p>
+      </div>
+      <div class="steps">
+        <div class="card">
+          <div class="step-num">STEP 01</div>
+          <h3>Share Sample or Symptom</h3>
+          <p>Send a 10-row anonymized sample file, a Loom, or the exact error/repo scope. No sensitive customer data needed to scope.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">STEP 02</div>
+          <h3>Verify Quick Prototype</h3>
+          <p>I confirm feasibility (often with a quick mock demo or root-cause summary) and lock in a clear fixed price + acceptance checklist.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">STEP 03</div>
+          <h3>Test Real Output &amp; Sign Off</h3>
+          <p>You verify the output on your real files before final handoff. Delivered with clean code, run instructions, and post-handoff polish.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="contact-box">
+        <div>
+          <h2 style="margin:0 0 6px; font-size:22px;">Have a messy sheet, broken AI app, or manual workflow?</h2>
+          <p style="margin:0; color:var(--muted); font-size:14.5px;">
+            Email me your problem — I respond within a few hours. Flexible settlement via PayPal Invoice, Wise, or milestone escrow.
+          </p>
+        </div>
+        <div class="cta-row">
+          <a href="mailto:marssong1997@gmail.com?subject=Automation%20%2F%20Rescue%20Inquiry" class="btn">marssong1997@gmail.com</a>
+          <a href="https://github.com/sandcrocus1997" target="_blank" rel="noopener" class="btn outline">GitHub @sandcrocus1997</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>&copy; 2026 Mars (sandcrocus1997) · Independent Automation &amp; Data Engineer</span>
+      <span>All demos use 100% synthetic public mock data · Zero external tracking</span>
+    </footer>
+  </main>
+</body>
+</html>

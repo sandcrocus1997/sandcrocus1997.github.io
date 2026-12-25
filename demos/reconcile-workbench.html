@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multi-Sheet Reconciliation &amp; Exception Auditor — Interactive Demo</title>
+  <style>
+    :root {
+      --bg: #0b1020; --panel: #121a32; --panel-2: #182342; --border: #283661;
+      --text: #eef2ff; --muted: #98a9d1; --accent: #638cff;
+      --ok: #34d399; --warn: #fbbf24; --bad: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; background: var(--bg); color: var(--text); }
+    header {
+      padding: 14px 24px; border-bottom: 1px solid var(--border); background: #0d1428;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    header h1 { margin: 0; font-size: 17px; }
+    header p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+    .btn {
+      background: var(--accent); color: #fff; border: none; border-radius: 8px;
+      padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none;
+    }
+    .btn.secondary { background: var(--panel-2); border: 1px solid var(--border); }
+    .btn.green { background: #16a34a; }
+    .wrap { max-width: 1320px; margin: 18px auto; padding: 0 20px 36px; }
+    .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .kpi .lbl { font-size: 12px; color: var(--muted); }
+    .kpi .val { font-size: 22px; font-weight: 800; margin-top: 4px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .card h2 { margin: 0 0 8px; font-size: 13.5px; color: #c7d6ff; display: flex; justify-content: space-between; }
+    textarea {
+      width: 100%; height: 155px; background: #090e1d; color: #dce6ff;
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+      font-family: Consolas, monospace; font-size: 12px; line-height: 1.5;
+    }
+    .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+    select, input[type="number"] {
+      background: #0d1328; border: 1px solid var(--border); color: var(--text);
+      border-radius: 8px; padding: 7px 10px; font-size: 13px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #0e152b; font-size: 12px; color: var(--muted); }
+    td.num { font-family: Consolas, monospace; text-align: right; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+    .pill.ok { background: rgba(52,211,153,0.16); color: var(--ok); }
+    .pill.warn { background: rgba(251,191,36,0.16); color: var(--warn); }
+    .pill.bad { background: rgba(248,113,113,0.18); color: var(--bad); }
+    @media (max-width: 900px) { .kpis, .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Multi-Sheet Reconciliation &amp; Exception Auditor (Live Demo)</h1>
+      <p>Exact cent-level matching across Orders (Sheet A) vs. Payment Settlement (Sheet B) · Edit CSVs live to test edge cases</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a class="btn secondary" href="../index.html">&larr; Back to Portfolio</a>
+      <button class="btn" onclick="reconcile()">Run Reconciliation</button>
+      <button class="btn green" onclick="exportExceptions()">Export Exception CSV</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">Unique Keys Scanned</div><div class="val" id="kTotal">0</div></div>
+      <div class="kpi"><div class="lbl">Exact Matched</div><div class="val" style="color:var(--ok);" id="kMatch">0</div></div>
+      <div class="kpi"><div class="lbl">Amount Mismatch</div><div class="val" style="color:var(--warn);" id="kDiff">0</div></div>
+      <div class="kpi"><div class="lbl">Missing One Side</div><div class="val" style="color:var(--bad);" id="kMiss">0</div></div>
+      <div class="kpi"><div class="lbl">Duplicate Keys Isolated</div><div class="val" style="color:#c084fc;" id="kDup">0</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2><span>Sheet A — Store Orders CSV</span><span style="font-weight:400;color:var(--muted);">order_id,amount_usd,note</span></h2>
+        <textarea id="csvA"></textarea>
+      </div>
+      <div class="card">
+        <h2><span>Sheet B — Payment Gateway Payout CSV</span><span style="font-weight:400;color:var(--muted);">order_id,amount_usd,status</span></h2>
+        <textarea id="csvB"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="controls">
+        <strong style="font-size:14px;">Audit Result Table</strong>
+        <select id="filterStatus" onchange="renderTable()">
+          <option value="ALL">Show All Rows</option>
+          <option value="EXCEPTIONS" selected>Show Exceptions Only (Action Needed)</option>
+          <option value="MATCHED">Matched Only</option>
+        </select>
+        <label style="font-size:12.5px;color:var(--muted);">Tolerance ($):
+          <input type="number" id="tolInput" value="0.00" step="0.01" min="0" style="width:80px;" onchange="reconcile()" />
+        </label>
+        <span id="netDiffLabel" style="margin-left:auto;font-size:13px;color:var(--amber);font-weight:600;"></span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Status</th>
+              <th style="text-align:right;">Sheet A ($)</th>
+              <th style="text-align:right;">Sheet B ($)</th>
+              <th style="text-align:right;">Delta (A - B)</th>
+              <th>Diagnostic Note</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const SAMPLE_A = [
+      "order_id,amount_usd,note",
+      "ORD-1001,149.00,Paid via Stripe",
+      "ORD-1002,89.50,Standard shipping",
+      "ORD-1003,240.00,Discount code applied",
+      "ORD-1004,59.99,Express checkout",
+      "ORD-1005,310.00,Wholesale invoice",
+      "ORD-1006,75.00,Missing in settlement?",
+      "ORD-1007,120.00,Duplicate import test",
+      "ORD-1007,120.00,Duplicate import test"
+    ].join("\n");
+
+    const SAMPLE_B = [
+      "order_id,amount_usd,status",
+      "ORD-1001,149.00,settled",
+      "ORD-1002,89.49,settled_penny_fee_diff",
+      "ORD-1003,215.00,partial_refund_deducted",
+      "ORD-1004,59.99,settled",
+      "ORD-1005,310.00,settled",
+      "ORD-1007,120.00,settled",
+      "ORD-1008,42.00,orphan_payout_no_order"
+    ].join("\n");
+
+    let auditRows = [];
+
+    function parseCsv(text) {
+      const lines = text.trim().split(/\r?\n/).filter(Boolean);
+      const map = new Map();
+      const dups = new Set();
+      for (let i = 1; i < lines.length; i++) {
+        const parts = lines[i].split(",");
+        const id = (parts[0] || "").trim();
+        if (!id) continue;
+        const cents = Math.round(parseFloat((parts[1] || "0").trim()) * 100);
+        const note = (parts.slice(2).join(",") || "").trim();
+        if (map.has(id)) {
+          dups.add(id);
+          map.get(id).count += 1;
+          map.get(id).cents += isNaN(cents) ? 0 : cents;
+        } else {
+          map.set(id, { id, cents: isNaN(cents) ? 0 : cents, count: 1, note });
+        }
+      }
+      return { map, dups };
+    }
+
+    function fmt(cents) {
+      if (cents === null) return "—";
+      return (cents / 100).toFixed(2);
+    }
+
+    function reconcile() {
+      const a = parseCsv(document.getElementById("csvA").value);
+      const b = parseCsv(document.getElementById("csvB").value);
+      const tolCents = Math.round((parseFloat(document.getElementById("tolInput").value) || 0) * 100);
+      const allIds = [...new Set([...a.map.keys(), ...b.map.keys()])].sort();
+
+      auditRows = [];
+      let matched = 0, diff = 0, miss = 0, dup = 0, netCents = 0;
+
+      for (const id of allIds) {
+        const ra = a.map.get(id);
+        const rb = b.map.get(id);
+        if (a.dups.has(id) || b.dups.has(id)) {
+          dup++;
+          auditRows.push({
+            id, status: "DUPLICATE_KEY", badge: "bad",
+            aCents: ra ? ra.cents : null, bCents: rb ? rb.cents : null, delta: null,
+            note: `Isolated: duplicate key detected (A count=${ra ? ra.count : 0}, B count=${rb ? rb.count : 0}). Excluded from net sum until deduplicated.`
+          });
+          continue;
+        }
+        if (ra && !rb) {
+          miss++;
+          netCents += ra.cents;
+          auditRows.push({
+            id, status: "MISSING_IN_B", badge: "bad",
+            aCents: ra.cents, bCents: null, delta: ra.cents,
+            note: `Present in Sheet A (${ra.note}), missing in Payment Settlement.`
+          });
+        } else if (!ra && rb) {
+          miss++;
+          netCents -= rb.cents;
+          auditRows.push({
+            id, status: "MISSING_IN_A", badge: "bad",
+            aCents: null, bCents: rb.cents, delta: -rb.cents,
+            note: `Orphan payout in Sheet B (${rb.note}), no matching Order ID in Sheet A.`
+          });
+        } else {
+          const d = ra.cents - rb.cents;
+          netCents += d;
+          if (Math.abs(d) <= tolCents) {
+            matched++;
+            auditRows.push({
+              id, status: "MATCHED", badge: "ok",
+              aCents: ra.cents, bCents: rb.cents, delta: d,
+              note: d === 0 ? "Exact penny match" : `Matched within $${fmt(tolCents)} tolerance`
+            });
+          } else {
+            diff++;
+            auditRows.push({
+              id, status: "AMOUNT_MISMATCH", badge: "warn",
+              aCents: ra.cents, bCents: rb.cents, delta: d,
+              note: `Delta of $${fmt(d)} — check Sheet B note (${rb.note})`
+            });
+          }
+        }
+      }
+
+      document.getElementById("kTotal").textContent = allIds.length;
+      document.getElementById("kMatch").textContent = matched;
+      document.getElementById("kDiff").textContent = diff;
+      document.getElementById("kMiss").textContent = miss;
+      document.getElementById("kDup").textContent = dup;
+      document.getElementById("netDiffLabel").textContent = `Clean Non-Duplicate Net Delta (A - B): $${fmt(netCents)}`;
+      renderTable();
+    }
+
+    function renderTable() {
+      const mode = document.getElementById("filterStatus").value;
+      const list = auditRows.filter(r => {
+        if (mode === "MATCHED") return r.status === "MATCHED";
+        if (mode === "EXCEPTIONS") return r.status !== "MATCHED";
+        return true;
+      });
+      document.getElementById("tbody").innerHTML = list.map(r => `
+        <tr>
+          <td><strong>${r.id}</strong></td>
+          <td><span class="pill ${r.badge}">${r.status}</span></td>
+          <td class="num">${fmt(r.aCents)}</td>
+          <td class="num">${fmt(r.bCents)}</td>
+          <td class="num">${fmt(r.delta)}</td>
+          <td style="color:var(--muted);">${r.note}</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportExceptions() {
+      const ex = auditRows.filter(r => r.status !== "MATCHED");
+      const header = "order_id,status,sheet_a_usd,sheet_b_usd,delta_usd,diagnostic_note";
+      const lines = ex.map(r => [r.id, r.status, fmt(r.aCents), fmt(r.bCents), fmt(r.delta), r.note]
+        .map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+      const blob = new Blob([[header, ...lines].join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "reconciliation_exceptions_report.csv";
+      a.click();
+    }
+
+    document.getElementById("csvA").value = SAMPLE_A;
+    document.getElementById("csvB").value = SAMPLE_B;
+    reconcile();
+  </script>
+</body>
+</html>

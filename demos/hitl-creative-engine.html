@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HITL AI Creative Automation Engine — Interactive Architecture Demo</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121933;
+      --panel-2: #182244;
+      --border: #2a3768;
+      --text: #e8eefc;
+      --muted: #98a8d4;
+      --accent: #6c8cff;
+      --accent-2: #36d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #162047, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 16, 32, 0.9);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { display: flex; flex-direction: column; gap: 3px; }
+    .brand h1 { margin: 0; font-size: 18px; letter-spacing: 0.2px; }
+    .brand span { font-size: 12px; color: var(--muted); }
+    .header-actions { display: flex; gap: 10px; align-items: center; }
+    .pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: rgba(54, 211, 153, 0.14);
+      color: var(--accent-2);
+      border: 1px solid rgba(54, 211, 153, 0.35);
+    }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    button:hover { opacity: 0.92; }
+    button:active { transform: scale(0.98); }
+    button.secondary {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    button.warn {
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: var(--warn);
+    }
+    button.success {
+      background: rgba(54, 211, 153, 0.18);
+      border: 1px solid rgba(54, 211, 153, 0.5);
+      color: var(--accent-2);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr 310px;
+      gap: 16px;
+      padding: 18px 24px 32px;
+      max-width: 1520px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+    }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+    input, select, textarea {
+      width: 100%;
+      background: #0d1328;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    textarea { min-height: 82px; resize: vertical; line-height: 1.45; }
+    .stage-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stage-tab {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: left;
+    }
+    .stage-tab.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent) inset;
+      background: rgba(108, 140, 255, 0.14);
+    }
+    .stage-tab .num { font-size: 11px; color: var(--muted); }
+    .stage-tab .name { font-size: 14px; font-weight: 700; color: var(--text); }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      width: fit-content;
+      margin-top: 2px;
+    }
+    .badge.auto { background: rgba(108,140,255,0.2); color: #9eb6ff; }
+    .badge.human { background: rgba(251,191,36,0.2); color: var(--warn); }
+    .badge.approved { background: rgba(54,211,153,0.2); color: var(--accent-2); }
+    .workspace-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .output-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .item-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .item-box h4 { margin: 0 0 6px; font-size: 13px; color: #c7d6ff; }
+    .item-box p, .item-box li { margin: 4px 0; font-size: 12.5px; color: var(--text); line-height: 1.5; }
+    .item-box ul { padding-left: 16px; margin: 4px 0; }
+    .override-panel {
+      background: rgba(251, 191, 36, 0.06);
+      border: 1px dashed rgba(251, 191, 36, 0.45);
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 10px;
+    }
+    .override-panel h3 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: var(--warn);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 460px;
+      overflow-y: auto;
+    }
+    .log-entry {
+      background: var(--panel-2);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .log-entry.human { border-left-color: var(--warn); }
+    .log-entry.approved { border-left-color: var(--accent-2); }
+    .log-entry .meta { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .kpi {
+      background: #0d1328;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px;
+      text-align: center;
+    }
+    .kpi .val { font-size: 16px; font-weight: 700; color: var(--accent-2); }
+    .kpi .lbl { font-size: 11px; color: var(--muted); }
+    .footer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    pre.json-preview {
+      background: #090e1d;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 11px;
+      max-height: 200px;
+      overflow: auto;
+      color: #b7c8ff;
+      display: none;
+    }
+    @media (max-width: 1120px) {
+      .layout { grid-template-columns: 1fr; }
+      .stage-tabs, .output-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Human-in-the-Loop AI Creative Engine (Interactive Prototype)</h1>
+      <span>Autonomous 4-Stage Pipeline with Live Strategist Overrides, Parameter Guardrails &amp; Downstream Propagation</span>
+    </div>
+    <div class="header-actions">
+      <a href="../index.html" style="background:#182244;border:1px solid #2a3768;color:#e8eefc;padding:7px 12px;border-radius:8px;font-size:12.5px;font-weight:600;text-decoration:none;">&larr; Back to Portfolio</a>
+      <span class="pill" id="modeStatus">Mode: Guided Autonomy (HITL Active)</span>
+      <button class="secondary" onclick="toggleJson()">Inspect Blueprint JSON</button>
+      <button onclick="runFullAutopilot()">Run / Re-sync Pipeline</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left: Global Controls & Guardrails -->
+    <section class="card">
+      <h2>Campaign Brief &amp; Guardrails</h2>
+      <label for="brandInput">Brand / Product</label>
+      <input id="brandInput" value="AuraSleep — Ergonomic Cooling Pillow" />
+
+      <label for="audienceInput">Primary Audience</label>
+      <input id="audienceInput" value="Side-sleepers aged 28–45 with neck stiffness &amp; night sweats" />
+
+      <label for="toneSelect">Creative Tone Parameter</label>
+      <select id="toneSelect">
+        <option value="Direct-Response / Proof-First" selected>Direct-Response / Proof-First</option>
+        <option value="UGC Raw &amp; Conversational">UGC Raw &amp; Conversational</option>
+        <option value="Clinical / Authority-Led">Clinical / Authority-Led</option>
+      </select>
+
+      <label for="goalInput">Target Metric &amp; Threshold</label>
+      <input id="goalInput" value="CPA &lt; $28 | Hook Hold Rate &gt; 32% | ROAS &gt;= 2.8x" />
+
+      <label for="forbiddenInput">Brand Guardrails (Hard Constraints)</label>
+      <textarea id="forbiddenInput">No medical cure claims; always show cooling layer cut-away within first 3 seconds; keep static copy under 12 words.</textarea>
+
+      <div style="margin-top: 12px; display: flex; gap: 8px;">
+        <button style="flex:1;" onclick="applyGlobalParams()">Apply &amp; Propagate</button>
+      </div>
+      <p style="font-size: 11.5px; color: var(--muted); margin-top: 10px; line-height: 1.5;">
+        Changing any guardrail or brief parameter here immediately re-evaluates all downstream stages without wiping locked human overrides.
+      </p>
+    </section>
+
+    <!-- Center: 4-Stage Dynamic Pipeline -->
+    <section class="card">
+      <div class="stage-tabs" id="stageTabs"></div>
+
+      <div class="workspace-header">
+        <div>
+          <strong id="stageTitle" style="font-size:16px;"></strong>
+          <div id="stageSubtitle" style="font-size:12px; color:var(--muted); margin-top:2px;"></div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="warn" onclick="focusOverride()">Manual Override</button>
+          <button class="success" onclick="approveAndAdvance()">Approve &amp; Advance &rarr;</button>
+        </div>
+      </div>
+
+      <div id="stageOutput"></div>
+
+      <div class="override-panel">
+        <h3>
+          <span>Human Strategist Override &amp; Direction Injection</span>
+          <span style="font-size:11px; color:var(--muted);" id="overrideHint">Edits here override AI output &amp; steer downstream stages</span>
+        </h3>
+        <label for="overrideText">Edit / Override Selected Angle, Brief, or Iteration Rule for This Stage</label>
+        <textarea id="overrideText"></textarea>
+        <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+          <button class="warn" onclick="saveHumanOverride()">Save Human Override &amp; Re-run Downstream</button>
+          <button class="secondary" onclick="resetStageToAI()">Revert Stage to Autonomous AI</button>
+        </div>
+      </div>
+
+      <div class="footer-bar">
+        <span style="font-size:12px; color:var(--muted);" id="pipelineSummary"></span>
+        <button class="secondary" onclick="exportState()">Download Workflow Snapshot (.json)</button>
+      </div>
+      <pre class="json-preview" id="jsonPreview"></pre>
+    </section>
+
+    <!-- Right: Live State & Audit Log -->
+    <section class="card">
+      <h2>Execution &amp; Override Audit Log</h2>
+      <div class="kpi-row">
+        <div class="kpi"><div class="val" id="kpiStages">1/4</div><div class="lbl">Approved</div></div>
+        <div class="kpi"><div class="val" id="kpiOverrides">0</div><div class="lbl">Human Edits</div></div>
+        <div class="kpi"><div class="val" id="kpiIter">v1.0</div><div class="lbl">Cycle Ver</div></div>
+      </div>
+      <div class="log-list" id="auditLog"></div>
+    </section>
+  </main>
+
+  <script>
+    const STAGES = [
+      { id: "research", num: "STAGE 01", name: "Research", subtitle: "Market, competitor ads, review mining & product angles" },
+      { id: "strategy", num: "STAGE 02", name: "Strategy", subtitle: "Hooks, messaging angles, concepts & test matrix" },
+      { id: "production", num: "STAGE 03", name: "Production", subtitle: "Video scripts, static ad specs & creative variations" },
+      { id: "iteration", num: "STAGE 04", name: "Iteration", subtitle: "Performance telemetry analysis & next-batch hypotheses" }
+    ];
+
+    const state = {
+      activeStage: "research",
+      version: 1,
+      globals: {
+        brand: "AuraSleep — Ergonomic Cooling Pillow",
+        audience: "Side-sleepers aged 28–45 with neck stiffness & night sweats",
+        tone: "Direct-Response / Proof-First",
+        goal: "CPA < $28 | Hook Hold Rate > 32% | ROAS >= 2.8x",
+        guardrails: "No medical cure claims; always show cooling layer cut-away within first 3 seconds; keep static copy under 12 words."
+      },
+      stages: {
+        research: {
+          status: "auto",
+          humanOverride: "",
+          locked: false
+        },
+        strategy: {
+          status: "auto",
+          humanOverride: "",
+          locked: false
+        },
+        production: {
+          status: "auto",
+          humanOverride: "",
+          locked: false
+        },
+        iteration: {
+          status: "auto",
+          humanOverride: "",
+          locked: false
+        }
+      },
+      logs: []
+    };
+
+    function nowTime() {
+      return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    function addLog(type, title, detail) {
+      state.logs.unshift({ time: nowTime(), type, title, detail });
+      renderLogs();
+    }
+
+    function computeStageData(stageId) {
+      const g = state.globals;
+      const rOverride = state.stages.research.humanOverride;
+      const sOverride = state.stages.strategy.humanOverride;
+      const pOverride = state.stages.production.humanOverride;
+      const iOverride = state.stages.iteration.humanOverride;
+
+      if (stageId === "research") {
+        return {
+          defaultOverride: rOverride || "Focus on '3 AM pillow-flipping fatigue' reviews rather than generic neck pain; deprioritize luxury hotel positioning.",
+          cards: [
+            {
+              title: "Competitor Creative Gap (Auto-Mined)",
+              items: [
+                `Top 5 competitors for ${g.brand.split("—")[0].trim()} lead with studio shots; only 12% show thermal camera proof.`,
+                `Review cluster #1 (418 mentions): waking up at 3 AM flipping to the cool side.`,
+                rOverride ? `HUMAN STEERING ACTIVE: ${rOverride}` : "Default AI priority: Neck alignment + cooling dual benefit."
+              ]
+            },
+            {
+              title: "Audience Pain & Objection Map",
+              items: [
+                `Target: ${g.audience}`,
+                "Primary skepticism: 'Memory foam traps heat after 20 minutes.'",
+                `Active Guardrail: ${g.guardrails}`
+              ]
+            }
+          ]
+        };
+      }
+
+      if (stageId === "strategy") {
+        const angleBoost = rOverride ? `Anchored in Human Research Override (${rOverride.slice(0, 72)}...)` : "Anchored in AI thermal-proof + posture gap";
+        return {
+          defaultOverride: sOverride || "Lead with a thermal camera split-screen hook: 'Stop flipping your pillow at 3 AM' — test 3 hook openings against 1 body.",
+          cards: [
+            {
+              title: "Selected Creative Angles & Hooks",
+              items: [
+                `Tone Mode: ${g.tone}`,
+                angleBoost,
+                sOverride ? `HUMAN STRATEGY OVERRIDE: ${sOverride}` : "Hook A: 'Why memory foam makes you wake up at 3 AM' | Hook B: 'Thermal cam test after 45 mins'."
+              ]
+            },
+            {
+              title: "Structured Test Matrix",
+              items: [
+                "Batch Plan: 3 Hooks x 2 Visual Proofs x 1 CTA = 6 testable variants.",
+                `Success Gate: ${g.goal}`,
+                "Human checkpoint required before ad spend export."
+              ]
+            }
+          ]
+        };
+      }
+
+      if (stageId === "production") {
+        const hookRef = sOverride || "Thermal cam test: stop flipping your pillow at 3 AM";
+        return {
+          defaultOverride: pOverride || "Shorten Hook 1 to 2.5 seconds; replace voiceover line 2 with on-screen caption + thermometer readout overlay.",
+          cards: [
+            {
+              title: "Video Script Draft (15s–25s UGC / Proof)",
+              items: [
+                `0–3s Hook (Guardrail compliant): Cut-away cooling gel layer + "${hookRef}"`,
+                "3–12s Demo: Side-by-side IR temperature drop vs standard foam pillow.",
+                pOverride ? `HUMAN PRODUCTION EDIT: ${pOverride}` : "12–20s CTA: 60-night cool-sleep trial + risk reversal."
+              ]
+            },
+            {
+              title: "Static Ad Variations (Under 12 Words)",
+              items: [
+                `Static V1 (${g.tone}): "Still flipping your pillow at 3 AM? Fix the foam."`,
+                "Static V2: Thermal split-screen — '38°C Foam vs 29°C AuraSleep.'",
+                "Export targets: Meta 4:5, TikTok 9:16, JSON brief synced to production queue."
+              ]
+            }
+          ]
+        };
+      }
+
+      // iteration
+      return {
+        defaultOverride: iOverride || "Kill Variant B (21% 3s hold); scale Variant A with 3 new creator openings keeping the IR camera shot at second 2.",
+        cards: [
+          {
+            title: "Simulated Live Ad Telemetry (7-Day Window)",
+            items: [
+              "Variant A (IR Thermal Cut-Away): Hook Hold 39.4% | CTR 2.4% | CPA $23.10 (WINNER)",
+              "Variant B (Studio Lifestyle): Hook Hold 21.0% | CTR 0.9% | CPA $44.80 (FATIGUED)",
+              "Pattern detected: First-3s physical proof drove +87% thumb-stop rate."
+            ]
+          },
+          {
+            title: "Next-Cycle Autonomous Iteration Plan",
+            items: [
+              iOverride ? `HUMAN ITERATION RULE: ${iOverride}` : "Auto-proposal: Clone Variant A body, generate 4 new opening hooks targeting night-sweat objections.",
+              "Feedback written back to Stage 01 & 02 memory weights for Cycle v" + (state.version + 1) + ".0."
+            ]
+          }
+        ]
+      };
+    }
+
+    function renderTabs() {
+      const el = document.getElementById("stageTabs");
+      el.innerHTML = STAGES.map(s => {
+        const st = state.stages[s.id];
+        const badgeClass = st.status === "approved" ? "approved" : (st.humanOverride ? "human" : "auto");
+        const badgeText = st.status === "approved" ? "Approved" : (st.humanOverride ? "Human Override" : "AI Auto");
+        return `
+          <button class="stage-tab ${state.activeStage === s.id ? "active" : ""}" onclick="selectStage('${s.id}')">
+            <span class="num">${s.num}</span>
+            <span class="name">${s.name}</span>
+            <span class="badge ${badgeClass}">${badgeText}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderWorkspace() {
+      const stageMeta = STAGES.find(s => s.id === state.activeStage);
+      const data = computeStageData(state.activeStage);
+      document.getElementById("stageTitle").textContent = `${stageMeta.num} — ${stageMeta.name}`;
+      document.getElementById("stageSubtitle").textContent = stageMeta.subtitle;
+
+      document.getElementById("stageOutput").innerHTML = `
+        <div class="output-grid">
+          ${data.cards.map(c => `
+            <div class="item-box">
+              <h4>${c.title}</h4>
+              <ul>${c.items.map(i => `<li>${i}</li>`).join("")}</ul>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      document.getElementById("overrideText").value = data.defaultOverride;
+
+      const approvedCount = Object.values(state.stages).filter(s => s.status === "approved").length;
+      const overrideCount = Object.values(state.stages).filter(s => Boolean(s.humanOverride)).length;
+      document.getElementById("kpiStages").textContent = `${approvedCount}/4`;
+      document.getElementById("kpiOverrides").textContent = String(overrideCount);
+      document.getElementById("kpiIter").textContent = `v${state.version}.0`;
+      document.getElementById("pipelineSummary").textContent =
+        `Active cycle v${state.version}.0 · ${overrideCount} human override(s) steering downstream stages · Ready for webhook/API export`;
+      document.getElementById("jsonPreview").textContent = JSON.stringify(state, null, 2);
+    }
+
+    function renderLogs() {
+      const el = document.getElementById("auditLog");
+      el.innerHTML = state.logs.map(l => `
+        <div class="log-entry ${l.type}">
+          <div class="meta">${l.time} · ${l.title}</div>
+          <div>${l.detail}</div>
+        </div>
+      `).join("");
+    }
+
+    function selectStage(id) {
+      state.activeStage = id;
+      renderTabs();
+      renderWorkspace();
+    }
+
+    function applyGlobalParams() {
+      state.globals.brand = document.getElementById("brandInput").value.trim();
+      state.globals.audience = document.getElementById("audienceInput").value.trim();
+      state.globals.tone = document.getElementById("toneSelect").value;
+      state.globals.goal = document.getElementById("goalInput").value.trim();
+      state.globals.guardrails = document.getElementById("forbiddenInput").value.trim();
+      state.version += 1;
+      addLog("human", "Global Brief & Guardrails Updated", `Propagated tone="${state.globals.tone}" & updated guardrails to all 4 stages (Cycle v${state.version}.0).`);
+      renderTabs();
+      renderWorkspace();
+    }
+
+    function focusOverride() {
+      const box = document.getElementById("overrideText");
+      box.focus();
+      box.select();
+    }
+
+    function saveHumanOverride() {
+      const val = document.getElementById("overrideText").value.trim();
+      const s = state.stages[state.activeStage];
+      s.humanOverride = val;
+      s.status = "human";
+      state.version += 1;
+      addLog("human", `Human Override @ ${state.activeStage.toUpperCase()}`, `Strategist injected manual direction and re-synced downstream stages: "${val.slice(0, 110)}"`);
+      renderTabs();
+      renderWorkspace();
+    }
+
+    function resetStageToAI() {
+      const s = state.stages[state.activeStage];
+      s.humanOverride = "";
+      s.status = "auto";
+      addLog("auto", `Reverted ${state.activeStage.toUpperCase()} to AI Auto`, "Cleared manual override; autonomous policy resumed for this node.");
+      renderTabs();
+      renderWorkspace();
+    }
+
+    function approveAndAdvance() {
+      const idx = STAGES.findIndex(s => s.id === state.activeStage);
+      state.stages[state.activeStage].status = "approved";
+      addLog("approved", `Stage Approved: ${state.activeStage.toUpperCase()}`, "Gate passed; output locked for downstream execution.");
+      if (idx < STAGES.length - 1) {
+        state.activeStage = STAGES[idx + 1].id;
+      } else {
+        state.version += 1;
+        addLog("approved", "Iteration Cycle Completed", `Performance insights fed back into Research/Strategy memory (ready for Cycle v${state.version}.0).`);
+      }
+      renderTabs();
+      renderWorkspace();
+    }
+
+    function runFullAutopilot() {
+      state.version += 1;
+      addLog("auto", `Pipeline Re-Synced (v${state.version}.0)`, "All 4 stages refreshed while preserving active human overrides & guardrails.");
+      renderTabs();
+      renderWorkspace();
+    }
+
+    function toggleJson() {
+      const pre = document.getElementById("jsonPreview");
+      pre.style.display = pre.style.display === "block" ? "none" : "block";
+    }
+
+    function exportState() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `hitl-creative-workflow-v${state.version}.json`;
+      a.click();
+      addLog("auto", "Exported Workflow Blueprint", `Downloaded hitl-creative-workflow-v${state.version}.json`);
+    }
+
+    addLog("auto", "Engine Initialized", "Loaded 4-stage Creative Pipeline (Research -> Strategy -> Production -> Iteration) with Human-in-the-Loop gates.");
+    renderTabs();
+    renderWorkspace();
+  </script>
+</body>
+</html>
